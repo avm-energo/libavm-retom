@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.18)
 
 project(libavm-retom
   DESCRIPTION "RETOM-51 test-bench driver library for AVM-Energo projects"
-  VERSION 1.0.0)
+  VERSION 1.1.0)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)

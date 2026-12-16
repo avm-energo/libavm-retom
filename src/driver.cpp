@@ -10,6 +10,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <limits>
 
 namespace
 {
@@ -272,6 +273,24 @@ void RetomDriver::apply(const RetomSignalSet &signalSet)
     sendOut(words);
     startKeepAlive();
     outputActive_ = true;
+}
+
+void RetomDriver::updateSine(const RetomSineSet &signalSet)
+{
+    requireEnabled();
+    if (!outputActive_) throw RetomError("Continuous update requires an already-active output.");
+    for (int phase=0; phase<3; ++phase) {
+        const double u=signalSet.u[phase], i=signalSet.i[phase];
+        if (!std::isfinite(u) || !std::isfinite(i) || u<0 || i<0 || !(u<=cfg_.maxU) || !(i<=cfg_.maxI))
+            throw RetomError("Continuous update amplitude is invalid or exceeds configured limits.");
+        for (double angle : {signalSet.uPhi[phase],signalSet.phi[phase]})
+            if (!std::isfinite(angle) || std::abs(angle)>std::numeric_limits<float>::max())
+                throw RetomError("Continuous update phase is outside finite float32 range.");
+    }
+    const auto words=protocol::buildSignalWords(signalSet.u,signalSet.uPhi,signalSet.i,signalSet.phi,0.0);
+    std::array<double,12> sine;
+    std::copy_n(words.begin(),sine.size(),sine.begin());
+    transact(protocol::encodeSineSet(sine));
 }
 
 void RetomDriver::off()

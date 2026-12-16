@@ -52,6 +52,19 @@ struct AVM_RETOM_EXPORT RetomSignalSet
     double freq = 50.0;
 };
 
+// Capability marker for consumers supporting older installed libraries too.
+#define AVM_RETOM_HAS_SINE_UPDATE 1
+
+// Update an already-running sine set. Frequency is deliberately absent: a
+// frequency command can restart the generator and invalidate a small-step test.
+struct AVM_RETOM_EXPORT RetomSineSet
+{
+    std::array<double, 3> u {0,0,0};
+    std::array<double, 3> uPhi {0,0,0};
+    std::array<double, 3> i {0,0,0};
+    std::array<double, 3> phi {0,0,0};
+};
+
 class AVM_RETOM_EXPORT RetomError : public std::runtime_error
 {
 public:
@@ -117,6 +130,11 @@ public:
     // дергает readInputContacts() каждые 2с, пока держится ненулевой сигнал -- off()/disconnect()
     // его останавливают. Вызывающему коду НЕ нужно ничего опрашивать самому.
     void apply(const RetomSignalSet &signalSet);
+    // One acknowledged sine-data frame, no arming/reset/frequency frames.
+    // Requires connected + enabled + an active output established by apply().
+    // Caller retains the requested phase values for an amplitude-only step.
+    // Keepalive and source-off handling remain active. Lost ACK propagates.
+    void updateSine(const RetomSineSet &signalSet);
     void off();
     void safetyStop();
 
