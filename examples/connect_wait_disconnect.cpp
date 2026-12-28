@@ -40,7 +40,8 @@ int main(int argc, char **argv)
 
         std::printf("OK\n");
         return 0;
-    } catch (const std::exception &e)
+    }
+    catch (const std::exception &e)
     {
         std::fprintf(stderr, "ERROR: %s\n", e.what());
         if (driver.isConnected())
@@ -48,7 +49,8 @@ int main(int argc, char **argv)
             try
             {
                 driver.disconnect();
-            } catch (...)
+            }
+            catch (...)
             {
             }
         }

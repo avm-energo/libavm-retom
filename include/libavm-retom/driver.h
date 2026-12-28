@@ -2,15 +2,15 @@
 
 #include "libavm-retom/retom_export.h"
 #include "libavm-retom/transport.h"
+#include <condition_variable>
+#include <type_traits>
 
 #include <QThread>
-#include <condition_variable>
 #include <memory>
 #include <mutex>
 #include <optional>
 #include <stdexcept>
 #include <thread>
-#include <type_traits>
 #include <utility>
 
 // Публичный API драйвера РЕТОМ-51 -- порт src/linretom/driver.py (источник истины: семантика,
@@ -59,10 +59,10 @@ struct AVM_RETOM_EXPORT RetomSignalSet
 // frequency command can restart the generator and invalidate a small-step test.
 struct AVM_RETOM_EXPORT RetomSineSet
 {
-    std::array<double, 3> u {0,0,0};
-    std::array<double, 3> uPhi {0,0,0};
-    std::array<double, 3> i {0,0,0};
-    std::array<double, 3> phi {0,0,0};
+    std::array<double, 3> u { 0, 0, 0 };
+    std::array<double, 3> uPhi { 0, 0, 0 };
+    std::array<double, 3> i { 0, 0, 0 };
+    std::array<double, 3> phi { 0, 0, 0 };
 };
 
 class AVM_RETOM_EXPORT RetomError : public std::runtime_error
@@ -74,17 +74,13 @@ public:
 class AVM_RETOM_EXPORT RetomNotConnected : public RetomError
 {
 public:
-    RetomNotConnected() : RetomError("Не подключён (вызовите connect()).")
-    {
-    }
+    RetomNotConnected() : RetomError("Не подключён (вызовите connect()).") { }
 };
 
 class AVM_RETOM_EXPORT RetomNotEnabled : public RetomError
 {
 public:
-    RetomNotEnabled() : RetomError("Аналоговая выдача не разрешена (вызовите enable()).")
-    {
-    }
+    RetomNotEnabled() : RetomError("Аналоговая выдача не разрешена (вызовите enable()).") { }
 };
 
 class AVM_RETOM_EXPORT RetomProtocolError : public RetomError

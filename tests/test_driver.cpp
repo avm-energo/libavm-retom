@@ -4,8 +4,8 @@
 
 #include <QTest>
 #include <algorithm>
-#include <memory>
 #include <limits>
+#include <memory>
 
 using namespace retom;
 
@@ -56,7 +56,7 @@ public:
             pendingRead_ += framing::packFrame(num, inputsReply_);
             return frame.size();
         }
-        if (!(dropSineReply_ && num==protocol::CMD_SINE_ALL))
+        if (!(dropSineReply_ && num == protocol::CMD_SINE_ALL))
             pendingRead_ += framing::packFrame(num, QByteArray(1, '\x01'));
         return frame.size();
     }
@@ -194,57 +194,89 @@ private slots:
 
     void continuousUpdateHasOneFrameAndPreservesLifecycle()
     {
-        auto transport=std::make_unique<FakeTransport>(); auto *wire=transport.get();
-        RetomConfig cfg; cfg.timeoutS=.05;
-        RetomDriver driver(cfg,std::move(transport));
-        RetomSineSet update;update.u={57.74,57.74,57.74};update.uPhi={0,-120,-240};
-        update.i={.9028,.8778,.8778};update.phi={89.8281,-30.1719,-150.1719};
-        QVERIFY_THROWS_EXCEPTION(RetomError,driver.updateSine(update));
+        auto transport = std::make_unique<FakeTransport>();
+        auto *wire = transport.get();
+        RetomConfig cfg;
+        cfg.timeoutS = .05;
+        RetomDriver driver(cfg, std::move(transport));
+        RetomSineSet update;
+        update.u = { 57.74, 57.74, 57.74 };
+        update.uPhi = { 0, -120, -240 };
+        update.i = { .9028, .8778, .8778 };
+        update.phi = { 89.8281, -30.1719, -150.1719 };
+        QVERIFY_THROWS_EXCEPTION(RetomError, driver.updateSine(update));
         driver.connect(true);
-        QVERIFY_THROWS_EXCEPTION(RetomError,driver.updateSine(update));
-        RetomSignalSet initial;initial.u=update.u;initial.uPhi=update.uPhi;
-        initial.i={.8778,.8778,.8778};initial.phi=update.phi;initial.freq=50;
+        QVERIFY_THROWS_EXCEPTION(RetomError, driver.updateSine(update));
+        RetomSignalSet initial;
+        initial.u = update.u;
+        initial.uPhi = update.uPhi;
+        initial.i = { .8778, .8778, .8778 };
+        initial.phi = update.phi;
+        initial.freq = 50;
         driver.apply(initial);
-        const auto before=wire->writtenFrames_.size();
+        const auto before = wire->writtenFrames_.size();
         driver.updateSine(update);
         std::vector<QByteArray> changes;
-        for(auto at=before;at<wire->writtenFrames_.size();++at)
-            if(framing::unpackFrame(wire->writtenFrames_[at]).first!=protocol::CMD_READ_INPUT_CONTACTS)
+        for (auto at = before; at < wire->writtenFrames_.size(); ++at)
+            if (framing::unpackFrame(wire->writtenFrames_[at]).first != protocol::CMD_READ_INPUT_CONTACTS)
                 changes.push_back(wire->writtenFrames_[at]);
-        QCOMPARE(changes.size(),size_t(1));
-        const auto words=protocol::buildSignalWords(update.u,update.uPhi,update.i,update.phi,0);
-        std::array<double,12> expected;std::copy_n(words.begin(),expected.size(),expected.begin());
-        QCOMPARE(changes[0],protocol::encodeSineSet(expected));
-        QVERIFY(driver.isOutputActive());QVERIFY(driver.isEnabled());
+        QCOMPARE(changes.size(), size_t(1));
+        const auto words = protocol::buildSignalWords(update.u, update.uPhi, update.i, update.phi, 0);
+        std::array<double, 12> expected;
+        std::copy_n(words.begin(), expected.size(), expected.begin());
+        QCOMPARE(changes[0], protocol::encodeSineSet(expected));
+        QVERIFY(driver.isOutputActive());
+        QVERIFY(driver.isEnabled());
         driver.off();
-        QVERIFY_THROWS_EXCEPTION(RetomError,driver.updateSine(update));
+        QVERIFY_THROWS_EXCEPTION(RetomError, driver.updateSine(update));
         driver.disconnect();
     }
 
     void continuousUpdateValidatesBeforeSendingAndPropagatesLostAck()
     {
-        auto transport=std::make_unique<FakeTransport>();auto *wire=transport.get();
-        RetomConfig cfg;cfg.timeoutS=.03;
-        RetomDriver driver(cfg,std::move(transport));driver.connect(true);
-        RetomSignalSet initial;initial.u[0]=10;initial.i[0]=.1;driver.apply(initial);
-        for(int fault=0;fault<7;++fault) {
-            RetomSineSet update;update.u=initial.u;update.i=initial.i;
-            if(fault==0)update.u[0]=cfg.maxU+1;
-            if(fault==1)update.i[0]=cfg.maxI+1;
-            if(fault==2)update.u[0]=std::numeric_limits<double>::quiet_NaN();
-            if(fault==3)update.i[0]=-1;
-            if(fault==4)update.phi[0]=std::numeric_limits<double>::infinity();
-            if(fault==5)update.uPhi[1]=std::numeric_limits<double>::max();
-            if(fault==6)update.i[0]=std::numeric_limits<double>::infinity();
-            const auto before=wire->writtenFrames_.size();
-            QVERIFY_THROWS_EXCEPTION(RetomError,driver.updateSine(update));
-            QCOMPARE(wire->writtenFrames_.size(),before);
+        auto transport = std::make_unique<FakeTransport>();
+        auto *wire = transport.get();
+        RetomConfig cfg;
+        cfg.timeoutS = .03;
+        RetomDriver driver(cfg, std::move(transport));
+        driver.connect(true);
+        RetomSignalSet initial;
+        initial.u[0] = 10;
+        initial.i[0] = .1;
+        driver.apply(initial);
+        for (int fault = 0; fault < 7; ++fault)
+        {
+            RetomSineSet update;
+            update.u = initial.u;
+            update.i = initial.i;
+            if (fault == 0)
+                update.u[0] = cfg.maxU + 1;
+            if (fault == 1)
+                update.i[0] = cfg.maxI + 1;
+            if (fault == 2)
+                update.u[0] = std::numeric_limits<double>::quiet_NaN();
+            if (fault == 3)
+                update.i[0] = -1;
+            if (fault == 4)
+                update.phi[0] = std::numeric_limits<double>::infinity();
+            if (fault == 5)
+                update.uPhi[1] = std::numeric_limits<double>::max();
+            if (fault == 6)
+                update.i[0] = std::numeric_limits<double>::infinity();
+            const auto before = wire->writtenFrames_.size();
+            QVERIFY_THROWS_EXCEPTION(RetomError, driver.updateSine(update));
+            QCOMPARE(wire->writtenFrames_.size(), before);
         }
-        RetomSineSet update;update.u=initial.u;update.i=initial.i;update.i[0]=.11;
-        wire->dropSineReply_=true;
-        QVERIFY_THROWS_EXCEPTION(RetomError,driver.updateSine(update));
-        wire->dropSineReply_=false;
-        driver.off();QVERIFY(!driver.isOutputActive());driver.disconnect();
+        RetomSineSet update;
+        update.u = initial.u;
+        update.i = initial.i;
+        update.i[0] = .11;
+        wire->dropSineReply_ = true;
+        QVERIFY_THROWS_EXCEPTION(RetomError, driver.updateSine(update));
+        wire->dropSineReply_ = false;
+        driver.off();
+        QVERIFY(!driver.isOutputActive());
+        driver.disconnect();
     }
 
     void applyRejectsOverLimit()

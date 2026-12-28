@@ -40,7 +40,8 @@ int main(int argc, char **argv)
             sigSet.uPhi = { 0, -120, -240 };
             sigSet.i = { 1, 1, 1 };
             sigSet.phi = { 0, -120, -240 };
-        } else
+        }
+        else
         {
             sigSet.u = { ua, 0, 0 };
             sigSet.i = { 1, 0, 0 };
@@ -48,8 +49,8 @@ int main(int argc, char **argv)
         }
         sigSet.freq = 50.0;
 
-        std::printf("apply(%s Ua=%.2fV, f=50Hz) -- holding %ds ...\n",
-            threePhase ? "3-phase" : "single-phase", ua, holdSeconds);
+        std::printf("apply(%s Ua=%.2fV, f=50Hz) -- holding %ds ...\n", threePhase ? "3-phase" : "single-phase", ua,
+            holdSeconds);
         driver.apply(sigSet); // держит сигнал сама (фоновый keepalive-поток внутри apply())
         std::printf("isOutputActive() = %s\n", driver.isOutputActive() ? "true" : "false");
         QThread::sleep(static_cast<unsigned long>(holdSeconds));
@@ -69,7 +70,8 @@ int main(int argc, char **argv)
 
         std::printf("\n+++ LIVE C++ SMOKE TEST OK, NO RTDI +++\n");
         return 0;
-    } catch (const std::exception &e)
+    }
+    catch (const std::exception &e)
     {
         std::fprintf(stderr, "\nERROR: %s\n", e.what());
         if (driver.isConnected())
@@ -77,7 +79,8 @@ int main(int argc, char **argv)
             try
             {
                 driver.disconnect();
-            } catch (...)
+            }
+            catch (...)
             {
             }
         }

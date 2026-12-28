@@ -71,8 +71,7 @@ RetomDriver::~RetomDriver()
     delete ioContext_; // ioThread_ уже не бежит -- безопасно удалить из любого потока
 }
 
-template <typename F>
-auto RetomDriver::runOnIoThread(F &&f) -> std::invoke_result_t<F>
+template <typename F> auto RetomDriver::runOnIoThread(F &&f) -> std::invoke_result_t<F>
 {
     using R = std::invoke_result_t<F>;
     std::exception_ptr eptr;
@@ -85,7 +84,8 @@ auto RetomDriver::runOnIoThread(F &&f) -> std::invoke_result_t<F>
                 try
                 {
                     f();
-                } catch (...)
+                }
+                catch (...)
                 {
                     eptr = std::current_exception();
                 }
@@ -95,7 +95,8 @@ auto RetomDriver::runOnIoThread(F &&f) -> std::invoke_result_t<F>
         {
             std::rethrow_exception(eptr);
         }
-    } else
+    }
+    else
     {
         R result {};
         QMetaObject::invokeMethod(
@@ -105,7 +106,8 @@ auto RetomDriver::runOnIoThread(F &&f) -> std::invoke_result_t<F>
                 try
                 {
                     result = f();
-                } catch (...)
+                }
+                catch (...)
                 {
                     eptr = std::current_exception();
                 }
@@ -152,12 +154,14 @@ void RetomDriver::connect(bool enable)
                     transport_->write(frame);
                 });
         }
-    } catch (...)
+    }
+    catch (...)
     {
         try
         {
             runOnIoThread([this] { transport_->write(protocol::encodeLock(false)); });
-        } catch (...)
+        }
+        catch (...)
         {
         }
         runOnIoThread([this] { transport_->close(); });
@@ -190,7 +194,8 @@ void RetomDriver::disconnect()
         try
         {
             transact(protocol::encodeLock(false));
-        } catch (const RetomProtocolError &)
+        }
+        catch (const RetomProtocolError &)
         {
         }
     }
@@ -199,8 +204,10 @@ void RetomDriver::disconnect()
 void RetomDriver::enable()
 {
     requireConnected();
-    for (const auto &[num, frame] : protocol::encodeEnableBootstrapTagged())
+    for (const auto &entry : protocol::encodeEnableBootstrapTagged())
     {
+        const auto &num = entry.first;
+        const auto &frame = entry.second;
         if (num == protocol::CMD_LOCK)
         {
             // Повторный Lock внутри последовательности -- прибор уже захвачен этим же
@@ -269,7 +276,8 @@ void RetomDriver::apply(const RetomSignalSet &signalSet)
         transact(frame);
     }
 
-    const auto words = protocol::buildSignalWords(signalSet.u, signalSet.uPhi, signalSet.i, signalSet.phi, signalSet.freq);
+    const auto words
+        = protocol::buildSignalWords(signalSet.u, signalSet.uPhi, signalSet.i, signalSet.phi, signalSet.freq);
     sendOut(words);
     startKeepAlive();
     outputActive_ = true;
@@ -278,18 +286,20 @@ void RetomDriver::apply(const RetomSignalSet &signalSet)
 void RetomDriver::updateSine(const RetomSineSet &signalSet)
 {
     requireEnabled();
-    if (!outputActive_) throw RetomError("Continuous update requires an already-active output.");
-    for (int phase=0; phase<3; ++phase) {
-        const double u=signalSet.u[phase], i=signalSet.i[phase];
-        if (!std::isfinite(u) || !std::isfinite(i) || u<0 || i<0 || !(u<=cfg_.maxU) || !(i<=cfg_.maxI))
+    if (!outputActive_)
+        throw RetomError("Continuous update requires an already-active output.");
+    for (int phase = 0; phase < 3; ++phase)
+    {
+        const double u = signalSet.u[phase], i = signalSet.i[phase];
+        if (!std::isfinite(u) || !std::isfinite(i) || u < 0 || i < 0 || !(u <= cfg_.maxU) || !(i <= cfg_.maxI))
             throw RetomError("Continuous update amplitude is invalid or exceeds configured limits.");
-        for (double angle : {signalSet.uPhi[phase],signalSet.phi[phase]})
-            if (!std::isfinite(angle) || std::abs(angle)>std::numeric_limits<float>::max())
+        for (double angle : { signalSet.uPhi[phase], signalSet.phi[phase] })
+            if (!std::isfinite(angle) || std::abs(angle) > std::numeric_limits<float>::max())
                 throw RetomError("Continuous update phase is outside finite float32 range.");
     }
-    const auto words=protocol::buildSignalWords(signalSet.u,signalSet.uPhi,signalSet.i,signalSet.phi,0.0);
-    std::array<double,12> sine;
-    std::copy_n(words.begin(),sine.size(),sine.begin());
+    const auto words = protocol::buildSignalWords(signalSet.u, signalSet.uPhi, signalSet.i, signalSet.phi, 0.0);
+    std::array<double, 12> sine;
+    std::copy_n(words.begin(), sine.size(), sine.begin());
     transact(protocol::encodeSineSet(sine));
 }
 
@@ -358,7 +368,8 @@ void RetomDriver::keepAliveLoop()
         try
         {
             transact(protocol::encodeReadInputContacts());
-        } catch (...)
+        }
+        catch (...)
         {
             // best-effort -- транзиентная ошибка протокола не должна ронять фоновый поток.
         }
@@ -513,7 +524,8 @@ std::pair<quint16, QByteArray> RetomDriver::transact(const QByteArray &frame, do
                             result.second.toHex(' ').constData());
                     }
                     return result;
-                } catch (const framing::FramingError &)
+                }
+                catch (const framing::FramingError &)
                 {
                     buf = buf.mid(start + 1);
                 }

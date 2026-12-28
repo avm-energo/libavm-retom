@@ -1,0 +1,144 @@
+{
+  "version": 6,
+  "configurePresets": [
+    {
+      "name": "default",
+      "hidden": true,
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "environment": {
+        "LC_ALL": "C.UTF-8"
+      },
+      "cacheVariables": {
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
+        "CMAKE_FIND_NO_INSTALL_PREFIX": "ON",
+        "CMAKE_BUILD_TYPE": "Release",
+        "BUILD_SHARED_LIBS": "ON",
+        "BUILD_TESTING": "OFF",
+        "CMAKE_INSTALL_PREFIX": "/usr"
+      },
+      "warnings": {
+        "dev": true,
+        "deprecated": true,
+        "uninitialized": true
+      }
+    },
+    {
+      "name": "test",
+      "inherits": "default",
+      "cacheVariables": {
+        "CMAKE_TOOLCHAIN_FILE": "cmake/arch/amd64.cmake",
+        "BUILD_TESTING": "ON"
+      }
+    },
+    {
+      "name": "amd64-deb",
+      "inherits": "default",
+      "cacheVariables": {
+        "CMAKE_TOOLCHAIN_FILE": "cmake/arch/amd64.cmake",
+        "CMAKE_INSTALL_LIBDIR": "lib/x86_64-linux-gnu"
+      }
+    },
+    {
+      "name": "arm64-deb",
+      "inherits": "default",
+      "cacheVariables": {
+        "CMAKE_TOOLCHAIN_FILE": "cmake/arch/arm64.cmake",
+        "CMAKE_INSTALL_LIBDIR": "lib/aarch64-linux-gnu"
+      }
+    },
+    {
+      "name": "armhf-deb",
+      "inherits": "default",
+      "cacheVariables": {
+        "CMAKE_TOOLCHAIN_FILE": "cmake/arch/armhf.cmake",
+        "CMAKE_INSTALL_LIBDIR": "lib/arm-linux-gnueabihf"
+      }
+    },
+    {
+      "name": "amd64-fc43",
+      "inherits": "default",
+      "cacheVariables": {
+        "CMAKE_TOOLCHAIN_FILE": "cmake/arch/amd64.cmake",
+        "CMAKE_INSTALL_LIBDIR": "lib64"
+      }
+    },
+    {
+      "name": "amd64-mingw64",
+      "inherits": "default",
+      "cacheVariables": {
+        "CMAKE_TOOLCHAIN_FILE": "cmake/arch/mingw64.cmake"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "test",
+      "configurePreset": "test",
+      "targets": ["test_framing", "test_protocol", "test_driver"]
+    },
+    {"name": "amd64-deb", "configurePreset": "amd64-deb"},
+    {"name": "arm64-deb", "configurePreset": "arm64-deb"},
+    {"name": "armhf-deb", "configurePreset": "armhf-deb"},
+    {"name": "amd64-fc43", "configurePreset": "amd64-fc43"},
+    {"name": "amd64-mingw64", "configurePreset": "amd64-mingw64"}
+  ],
+  "testPresets": [
+    {
+      "name": "test",
+      "configurePreset": "test",
+      "output": {"outputOnFailure": true},
+      "execution": {"noTestsAction": "error"}
+    }
+  ],
+  "packagePresets": [
+    {"name": "deb", "hidden": true, "generators": ["DEB"]},
+    {"name": "rpm", "hidden": true, "generators": ["RPM"]},
+    {"name": "amd64-deb", "inherits": "deb", "configurePreset": "amd64-deb"},
+    {"name": "arm64-deb", "inherits": "deb", "configurePreset": "arm64-deb"},
+    {"name": "armhf-deb", "inherits": "deb", "configurePreset": "armhf-deb"},
+    {"name": "amd64-fc43", "inherits": "rpm", "configurePreset": "amd64-fc43"}
+  ],
+  "workflowPresets": [
+    {
+      "name": "test",
+      "steps": [
+        {"type": "configure", "name": "test"},
+        {"type": "build", "name": "test"},
+        {"type": "test", "name": "test"}
+      ]
+    },
+    {
+      "name": "amd64-deb",
+      "steps": [
+        {"type": "configure", "name": "amd64-deb"},
+        {"type": "build", "name": "amd64-deb"},
+        {"type": "package", "name": "amd64-deb"}
+      ]
+    },
+    {
+      "name": "arm64-deb",
+      "steps": [
+        {"type": "configure", "name": "arm64-deb"},
+        {"type": "build", "name": "arm64-deb"},
+        {"type": "package", "name": "arm64-deb"}
+      ]
+    },
+    {
+      "name": "armhf-deb",
+      "steps": [
+        {"type": "configure", "name": "armhf-deb"},
+        {"type": "build", "name": "armhf-deb"},
+        {"type": "package", "name": "armhf-deb"}
+      ]
+    },
+    {
+      "name": "amd64-fc43",
+      "steps": [
+        {"type": "configure", "name": "amd64-fc43"},
+        {"type": "build", "name": "amd64-fc43"},
+        {"type": "package", "name": "amd64-fc43"}
+      ]
+    }
+  ]
+}

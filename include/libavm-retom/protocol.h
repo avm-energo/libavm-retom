@@ -15,10 +15,10 @@
 namespace retom::protocol
 {
 
-constexpr quint16 CMD_SINE_ALL = 0x815; // 12xFN: все 6 каналов {ампл, фаза}
-constexpr quint16 CMD_SINE_U = 0x816;   // 6xFN: напряжения U a/b/c {ампл, фаза}
-constexpr quint16 CMD_SINE_I = 0x817;   // 6xFN: токи I a/b/c {ампл, фаза}
-constexpr quint16 CMD_FREQ = 0x818;     // DW@0, FN@4=Гц, BT@8/9/a
+constexpr quint16 CMD_SINE_ALL = 0x815;   // 12xFN: все 6 каналов {ампл, фаза}
+constexpr quint16 CMD_SINE_U = 0x816;     // 6xFN: напряжения U a/b/c {ампл, фаза}
+constexpr quint16 CMD_SINE_I = 0x817;     // 6xFN: токи I a/b/c {ампл, фаза}
+constexpr quint16 CMD_FREQ = 0x818;       // DW@0, FN@4=Гц, BT@8/9/a
 constexpr quint32 kMaskAllChannels = 0x770077;
 
 constexpr quint16 CMD_LOCK = 0x00F;       // захват/освобождение прибора
@@ -51,8 +51,9 @@ AVM_RETOM_EXPORT std::vector<QByteArray> encodeChannelsReset();
 // u/uPhi/i/phi -- значения по фазам "A"/"B"/"C" (отсутствующая фаза = 0.0). Ток -- в А на выходе
 // РЕТОМ. uPhi -- угол канала напряжения (до 2026-08-25 был жёстко зашит в 0.0 для всех фаз);
 // phi -- угол канала тока, как и раньше.
-AVM_RETOM_EXPORT std::array<double, 13> buildSignalWords(const std::array<double, 3> &u, const std::array<double, 3> &uPhi,
-    const std::array<double, 3> &i, const std::array<double, 3> &phi, const double freq);
+AVM_RETOM_EXPORT std::array<double, 13> buildSignalWords(const std::array<double, 3> &u,
+    const std::array<double, 3> &uPhi, const std::array<double, 3> &i, const std::array<double, 3> &phi,
+    const double freq);
 
 AVM_RETOM_EXPORT QByteArray encodeLock(bool openDevice);
 

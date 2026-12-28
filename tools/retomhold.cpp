@@ -101,24 +101,22 @@
 // нет), каждый раз требовавший ручной диагностики Энергомонитором, прежде
 // чем стало ясно, что дело не в ДУТе и не в тестовом инструменте.
 #include "libavm-retom/driver.h"
+#include <sys/file.h>
 
 #include <QCoreApplication>
 #include <QThread>
-
 #include <chrono>
 #include <cmath>
 #include <csignal>
 #include <cstdio>
 #include <cstdlib>
+#include <fcntl.h>
 #include <iostream>
 #include <mutex>
 #include <queue>
 #include <sstream>
 #include <string>
 #include <thread>
-
-#include <fcntl.h>
-#include <sys/file.h>
 #include <unistd.h>
 
 namespace
@@ -265,8 +263,20 @@ int main(int argc, char **argv)
         catch (const std::exception &e)
         {
             std::fprintf(stderr, "FAIL: %s\n", e.what());
-            try { driver.safetyStop(); } catch (...) {}
-            try { driver.disconnect(); } catch (...) {}
+            try
+            {
+                driver.safetyStop();
+            }
+            catch (...)
+            {
+            }
+            try
+            {
+                driver.disconnect();
+            }
+            catch (...)
+            {
+            }
             ::close(lockFd);
             return 1;
         }
@@ -286,8 +296,7 @@ int main(int argc, char **argv)
         try
         {
             driver.connect(true);
-            std::printf("SET outcontact #%d -> %s, holding %ds\n", number, closed ? "closed" : "open",
-                holdSeconds);
+            std::printf("SET outcontact #%d -> %s, holding %ds\n", number, closed ? "closed" : "open", holdSeconds);
             std::fflush(stdout);
             driver.setOutContact(number, closed);
             for (int waited = 0; waited < holdSeconds && !g_stopRequested; ++waited)
@@ -306,8 +315,20 @@ int main(int argc, char **argv)
         catch (const std::exception &e)
         {
             std::fprintf(stderr, "ERROR: %s\n", e.what());
-            try { driver.setOutContact(number, false); } catch (...) {}
-            try { driver.disconnect(); } catch (...) {}
+            try
+            {
+                driver.setOutContact(number, false);
+            }
+            catch (...)
+            {
+            }
+            try
+            {
+                driver.disconnect();
+            }
+            catch (...)
+            {
+            }
             ::close(lockFd);
             return 1;
         }
@@ -330,7 +351,13 @@ int main(int argc, char **argv)
         catch (const std::exception &e)
         {
             std::fprintf(stderr, "ERROR: %s\n", e.what());
-            try { driver.disconnect(); } catch (...) {}
+            try
+            {
+                driver.disconnect();
+            }
+            catch (...)
+            {
+            }
             ::close(lockFd);
             return 1;
         }
@@ -402,8 +429,8 @@ int main(int argc, char **argv)
             }
             s.freq = std::atof(argv[12]);
             std::printf("APPLY U=%.4g/%.4g/%.4g uPhi=%.4g/%.4g/%.4g I=%.4g/%.4g/%.4g phi=%.4g/%.4g/%.4g f=%.4g\n",
-                s.u[0], s.u[1], s.u[2], s.uPhi[0], s.uPhi[1], s.uPhi[2],
-                s.i[0], s.i[1], s.i[2], s.phi[0], s.phi[1], s.phi[2], s.freq);
+                s.u[0], s.u[1], s.u[2], s.uPhi[0], s.uPhi[1], s.uPhi[2], s.i[0], s.i[1], s.i[2], s.phi[0], s.phi[1],
+                s.phi[2], s.freq);
             std::fflush(stdout);
             driver.apply(s);
 
@@ -467,8 +494,7 @@ int main(int argc, char **argv)
                     if (parseApplyLine(pending.front(), uPhi, s))
                     {
                         driver.apply(s);
-                        std::printf(
-                            "APPLIED U=%.4g/%.4g/%.4g I=%.4g/%.4g/%.4g phi=%.4g/%.4g/%.4g f=%.4g\n", s.u[0],
+                        std::printf("APPLIED U=%.4g/%.4g/%.4g I=%.4g/%.4g/%.4g phi=%.4g/%.4g/%.4g f=%.4g\n", s.u[0],
                             s.u[1], s.u[2], s.i[0], s.i[1], s.i[2], s.phi[0], s.phi[1], s.phi[2], s.freq);
                         std::fflush(stdout);
                     }
@@ -506,8 +532,20 @@ int main(int argc, char **argv)
     catch (const std::exception &e)
     {
         std::fprintf(stderr, "ERROR: %s\n", e.what());
-        try { driver.safetyStop(); } catch (...) {}
-        try { driver.disconnect(); } catch (...) {}
+        try
+        {
+            driver.safetyStop();
+        }
+        catch (...)
+        {
+        }
+        try
+        {
+            driver.disconnect();
+        }
+        catch (...)
+        {
+        }
         ::close(lockFd);
         return 1;
     }

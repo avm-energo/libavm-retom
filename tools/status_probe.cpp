@@ -7,9 +7,9 @@
 #include <QCoreApplication>
 #include <QElapsedTimer>
 #include <QThread>
-#include <optional>
 #include <cstdio>
 #include <exception>
+#include <optional>
 #include <string>
 
 static void poll(retom::RetomDriver &driver, const char *phase, int seconds)
@@ -17,8 +17,8 @@ static void poll(retom::RetomDriver &driver, const char *phase, int seconds)
     for (int t = 0; t < seconds; ++t)
     {
         const auto r = driver.readStatus();
-        std::printf("%s t=%2ds 1c=%s 1d=%s 02=%s\n", phase, t, r[0].toHex(' ').constData(),
-            r[1].toHex(' ').constData(), r[2].toHex(' ').constData());
+        std::printf("%s t=%2ds 1c=%s 1d=%s 02=%s\n", phase, t, r[0].toHex(' ').constData(), r[1].toHex(' ').constData(),
+            r[2].toHex(' ').constData());
         std::fflush(stdout);
         QThread::sleep(1);
     }
@@ -37,8 +37,7 @@ static void flagLine(retom::RetomDriver &driver, const char *step)
 static int recover(const char *port)
 {
     retom::RetomConfig cfg;
-    retom::RetomDriver driver(
-        cfg, std::make_unique<retom::FtdiTransport>(retom::kRetomVid, retom::kRetomPid, port));
+    retom::RetomDriver driver(cfg, std::make_unique<retom::FtdiTransport>(retom::kRetomVid, retom::kRetomPid, port));
     driver.connect(false);
     flagLine(driver, "connect(false)");
     driver.enable();
@@ -98,12 +97,17 @@ static int eager(const char *port, int monitorMinutes)
             driver.off();
             driver.disconnect();
             break;
-        } catch (const std::exception &e)
+        }
+        catch (const std::exception &e)
         {
             if (attempt < 5 || attempt % 20 == 0)
                 std::printf("[%7.1fs] attempt %d: %s\n", stamp(), attempt, e.what());
             std::fflush(stdout);
-            if (attempt > 600) { std::printf("gave up\n"); return 1; }
+            if (attempt > 600)
+            {
+                std::printf("gave up\n");
+                return 1;
+            }
         }
         QThread::msleep(300);
     }
@@ -122,7 +126,8 @@ static int eager(const char *port, int monitorMinutes)
             driver.disconnect();
             if (f && *f)
                 break;
-        } catch (const std::exception &e)
+        }
+        catch (const std::exception &e)
         {
             std::printf("[%7.1fs] monitor +%d min: error %s\n", stamp(), m, e.what());
         }
@@ -144,15 +149,22 @@ int main(int argc, char **argv)
     }
     if (argc == 3 && std::string(argv[2]) == "recover")
     {
-        try { return recover(argv[1]); } catch (const std::exception &e) { std::fprintf(stderr, "ERROR: %s\n", e.what()); return 1; }
+        try
+        {
+            return recover(argv[1]);
+        }
+        catch (const std::exception &e)
+        {
+            std::fprintf(stderr, "ERROR: %s\n", e.what());
+            return 1;
+        }
     }
     const int idle = argc > 2 ? std::atoi(argv[2]) : 20;
     const int active = argc > 3 ? std::atoi(argv[3]) : 20;
     const double ua = argc > 4 ? std::atof(argv[4]) : 1.0;
 
     retom::RetomConfig cfg;
-    retom::RetomDriver driver(
-        cfg, std::make_unique<retom::FtdiTransport>(retom::kRetomVid, retom::kRetomPid, argv[1]));
+    retom::RetomDriver driver(cfg, std::make_unique<retom::FtdiTransport>(retom::kRetomVid, retom::kRetomPid, argv[1]));
     try
     {
         driver.connect(false);
@@ -171,10 +183,18 @@ int main(int argc, char **argv)
             driver.off();
         }
         driver.disconnect();
-    } catch (const std::exception &e)
+    }
+    catch (const std::exception &e)
     {
         std::fprintf(stderr, "ERROR: %s\n", e.what());
-        try { driver.safetyStop(); driver.disconnect(); } catch (...) {}
+        try
+        {
+            driver.safetyStop();
+            driver.disconnect();
+        }
+        catch (...)
+        {
+        }
         return 1;
     }
     return 0;

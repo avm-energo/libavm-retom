@@ -1,0 +1,23 @@
+repos:
+  - repo: https://git.avmenergo.ru/avm-energo/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-yaml
+      - id: check-json
+  - repo: local
+    hooks:
+      - id: clang-format
+        name: Format C and C++ files
+        entry: clang-format -i --style=file
+        language: system
+        types_or: [c, c++]
+      - id: cmake-format
+        name: Format CMake files
+        entry: cmake-format -i
+        language: system
+        files: '(^|/)CMakeLists\.txt$|\.cmake$'
+      - id: cmake-lint
+        name: Lint CMake files
+        entry: cmake-lint
+        language: system
+        files: '(^|/)CMakeLists\.txt$|\.cmake$'
