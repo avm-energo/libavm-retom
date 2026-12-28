@@ -2,11 +2,8 @@ __pycache__/
 *.pyc
 .venv/
 
-# C++ build directories (anchored to repo root - Windows Git matches
-# .gitignore patterns case-insensitively, and an unanchored "build/"
-# would also swallow package/src/rpm/rpmbuild/BUILD/)
-/build/
-/build-*/
+# C++ build directories
+/build*
 
 # C++ objects and libs
 *.slo
@@ -41,3 +38,6 @@ CMakeLists.txt.user*
 
 *.log
 *.out
+
+/changelogs/
+/release-notes.txt

@@ -71,8 +71,7 @@ RetomDriver::~RetomDriver()
     delete ioContext_; // ioThread_ уже не бежит -- безопасно удалить из любого потока
 }
 
-template <typename F>
-auto RetomDriver::runOnIoThread(F &&f) -> std::invoke_result_t<F>
+template <typename F> auto RetomDriver::runOnIoThread(F &&f) -> std::invoke_result_t<F>
 {
     using R = std::invoke_result_t<F>;
     std::exception_ptr eptr;
@@ -80,8 +79,7 @@ auto RetomDriver::runOnIoThread(F &&f) -> std::invoke_result_t<F>
     {
         QMetaObject::invokeMethod(
             ioContext_,
-            [&f, &eptr]()
-            {
+            [&f, &eptr]() {
                 try
                 {
                     f();
@@ -95,13 +93,13 @@ auto RetomDriver::runOnIoThread(F &&f) -> std::invoke_result_t<F>
         {
             std::rethrow_exception(eptr);
         }
-    } else
+    }
+    else
     {
-        R result {};
+        R result { };
         QMetaObject::invokeMethod(
             ioContext_,
-            [&f, &result, &eptr]()
-            {
+            [&f, &result, &eptr]() {
                 try
                 {
                     result = f();
@@ -130,12 +128,10 @@ void RetomDriver::connect(bool enable)
     // "зависаний": драйвер сдавался, не дождавшись ответа, который в принципе не должен был прийти.
     runOnIoThread([this] { transport_->open(kDefaultBaud); });
     QThread::msleep(1000); // даём VCP/устройству осесть после открытия порта
-    runOnIoThread(
-        [this]
-        {
-            debugTxRaw(protocol::encodeLock(true));
-            transport_->write(protocol::encodeLock(true));
-        });
+    runOnIoThread([this] {
+        debugTxRaw(protocol::encodeLock(true));
+        transport_->write(protocol::encodeLock(true));
+    });
     QThread::msleep(50);
 
     try
@@ -145,12 +141,10 @@ void RetomDriver::connect(bool enable)
         // "зависания устройства" в исходной реализации.
         for (const QByteArray &frame : protocol::encodeConnectBootstrap())
         {
-            runOnIoThread(
-                [this, &frame]
-                {
-                    debugTxRaw(frame);
-                    transport_->write(frame);
-                });
+            runOnIoThread([this, &frame] {
+                debugTxRaw(frame);
+                transport_->write(frame);
+            });
         }
     } catch (...)
     {
@@ -199,18 +193,18 @@ void RetomDriver::disconnect()
 void RetomDriver::enable()
 {
     requireConnected();
-    for (const auto &[num, frame] : protocol::encodeEnableBootstrapTagged())
+    for (const auto &entry : protocol::encodeEnableBootstrapTagged())
     {
+        const auto &num = entry.first;
+        const auto &frame = entry.second;
         if (num == protocol::CMD_LOCK)
         {
             // Повторный Lock внутри последовательности -- прибор уже захвачен этим же
             // соединением, ответа не получает (подтверждено живым тестом 2026-08-18).
-            runOnIoThread(
-                [this, &frame]
-                {
-                    debugTxRaw(frame);
-                    transport_->write(frame);
-                });
+            runOnIoThread([this, &frame] {
+                debugTxRaw(frame);
+                transport_->write(frame);
+            });
         }
         else
         {
@@ -269,7 +263,8 @@ void RetomDriver::apply(const RetomSignalSet &signalSet)
         transact(frame);
     }
 
-    const auto words = protocol::buildSignalWords(signalSet.u, signalSet.uPhi, signalSet.i, signalSet.phi, signalSet.freq);
+    const auto words
+        = protocol::buildSignalWords(signalSet.u, signalSet.uPhi, signalSet.i, signalSet.phi, signalSet.freq);
     sendOut(words);
     startKeepAlive();
     outputActive_ = true;
@@ -278,18 +273,20 @@ void RetomDriver::apply(const RetomSignalSet &signalSet)
 void RetomDriver::updateSine(const RetomSineSet &signalSet)
 {
     requireEnabled();
-    if (!outputActive_) throw RetomError("Continuous update requires an already-active output.");
-    for (int phase=0; phase<3; ++phase) {
-        const double u=signalSet.u[phase], i=signalSet.i[phase];
-        if (!std::isfinite(u) || !std::isfinite(i) || u<0 || i<0 || !(u<=cfg_.maxU) || !(i<=cfg_.maxI))
+    if (!outputActive_)
+        throw RetomError("Continuous update requires an already-active output.");
+    for (int phase = 0; phase < 3; ++phase)
+    {
+        const double u = signalSet.u[phase], i = signalSet.i[phase];
+        if (!std::isfinite(u) || !std::isfinite(i) || u < 0 || i < 0 || !(u <= cfg_.maxU) || !(i <= cfg_.maxI))
             throw RetomError("Continuous update amplitude is invalid or exceeds configured limits.");
-        for (double angle : {signalSet.uPhi[phase],signalSet.phi[phase]})
-            if (!std::isfinite(angle) || std::abs(angle)>std::numeric_limits<float>::max())
+        for (double angle : { signalSet.uPhi[phase], signalSet.phi[phase] })
+            if (!std::isfinite(angle) || std::abs(angle) > std::numeric_limits<float>::max())
                 throw RetomError("Continuous update phase is outside finite float32 range.");
     }
-    const auto words=protocol::buildSignalWords(signalSet.u,signalSet.uPhi,signalSet.i,signalSet.phi,0.0);
-    std::array<double,12> sine;
-    std::copy_n(words.begin(),sine.size(),sine.begin());
+    const auto words = protocol::buildSignalWords(signalSet.u, signalSet.uPhi, signalSet.i, signalSet.phi, 0.0);
+    std::array<double, 12> sine;
+    std::copy_n(words.begin(), sine.size(), sine.begin());
     transact(protocol::encodeSineSet(sine));
 }
 
@@ -298,7 +295,7 @@ void RetomDriver::off()
     requireConnected();
     stopKeepAlive();
     outputActive_ = false;
-    std::array<double, 13> zeros {};
+    std::array<double, 13> zeros { };
     zeros[12] = 50.0;
     sendOut(zeros);
 }
@@ -457,74 +454,72 @@ std::pair<quint16, QByteArray> RetomDriver::transact(const QByteArray &frame, do
     // воспроизводимых только на конкретном стенде, где нет живого доступа для отладки, например
     // 2026-08-25 -- Linux-стенд показывает 0V при чистом (без исключений) прогоне, см. RE_LOG.md).
     const bool debug = std::getenv("RETOM_DEBUG") != nullptr;
-    return runOnIoThread(
-        [this, &frame, timeoutS, debug]() -> std::pair<quint16, QByteArray>
+    return runOnIoThread([this, &frame, timeoutS, debug]() -> std::pair<quint16, QByteArray> {
+        if (debug)
         {
-            if (debug)
-            {
-                std::fprintf(stderr, "[%9.3f] TX %s\n", debugElapsedMs(), frame.toHex(' ').constData());
-            }
-            transport_->write(frame);
-            const double timeout = timeoutS < 0.0 ? cfg_.timeoutS : timeoutS;
+            std::fprintf(stderr, "[%9.3f] TX %s\n", debugElapsedMs(), frame.toHex(' ').constData());
+        }
+        transport_->write(frame);
+        const double timeout = timeoutS < 0.0 ? cfg_.timeoutS : timeoutS;
 
-            QElapsedTimer timer;
-            timer.start();
-            QByteArray buf;
-            while (timer.elapsed() < timeout * 1000)
+        QElapsedTimer timer;
+        timer.start();
+        QByteArray buf;
+        while (timer.elapsed() < timeout * 1000)
+        {
+            const int remainingMs = static_cast<int>(timeout * 1000 - timer.elapsed());
+            const QByteArray chunk = transport_->read(128, std::min(remainingMs, 200));
+            // Уже буферизованный остаток (напр. настоящий ответ, пришедший одним куском с
+            // пропущенным кадром-событием) разбираем и без новых байт.
+            if (chunk.isEmpty() && buf.isEmpty())
             {
-                const int remainingMs = static_cast<int>(timeout * 1000 - timer.elapsed());
-                const QByteArray chunk = transport_->read(128, std::min(remainingMs, 200));
-                // Уже буферизованный остаток (напр. настоящий ответ, пришедший одним куском с
-                // пропущенным кадром-событием) разбираем и без новых байт.
-                if (chunk.isEmpty() && buf.isEmpty())
+                continue;
+            }
+            buf += chunk;
+            const int start = buf.indexOf(static_cast<char>(framing::kStart));
+            if (start < 0)
+            {
+                buf.clear();
+                continue;
+            }
+            const int end = buf.indexOf(static_cast<char>(framing::kEnd), start + 1);
+            if (end < 0)
+            {
+                continue;
+            }
+            try
+            {
+                const auto result = framing::unpackFrame(buf.mid(start, end - start + 1));
+                if (result.first == protocol::CMD_EVENT_UNSOLICITED)
                 {
-                    continue;
-                }
-                buf += chunk;
-                const int start = buf.indexOf(static_cast<char>(framing::kStart));
-                if (start < 0)
-                {
-                    buf.clear();
-                    continue;
-                }
-                const int end = buf.indexOf(static_cast<char>(framing::kEnd), start + 1);
-                if (end < 0)
-                {
-                    continue;
-                }
-                try
-                {
-                    const auto result = framing::unpackFrame(buf.mid(start, end - start + 1));
-                    if (result.first == protocol::CMD_EVENT_UNSOLICITED)
-                    {
-                        // Асинхронное событие прибора (см. protocol.h), не ответ на наш кадр: пропускаем и
-                        // ждём настоящий ответ -- иначе он принимался за ответ (напр. на ReadInputContacts
-                        // -> "ожидалось 4 байта") либо сдвигал все последующие ответы на один кадр.
-                        if (debug)
-                        {
-                            std::fprintf(stderr, "[%9.3f] RX event %#x skipped\n", debugElapsedMs(), result.first);
-                        }
-                        buf = buf.mid(end + 1);
-                        continue;
-                    }
+                    // Асинхронное событие прибора (см. protocol.h), не ответ на наш кадр: пропускаем и
+                    // ждём настоящий ответ -- иначе он принимался за ответ (напр. на ReadInputContacts
+                    // -> "ожидалось 4 байта") либо сдвигал все последующие ответы на один кадр.
                     if (debug)
                     {
-                        std::fprintf(stderr, "[%9.3f] RX num=%#x payload=%s\n", debugElapsedMs(), result.first,
-                            result.second.toHex(' ').constData());
+                        std::fprintf(stderr, "[%9.3f] RX event %#x skipped\n", debugElapsedMs(), result.first);
                     }
-                    return result;
-                } catch (const framing::FramingError &)
-                {
-                    buf = buf.mid(start + 1);
+                    buf = buf.mid(end + 1);
+                    continue;
                 }
-            }
-            if (debug)
+                if (debug)
+                {
+                    std::fprintf(stderr, "[%9.3f] RX num=%#x payload=%s\n", debugElapsedMs(), result.first,
+                        result.second.toHex(' ').constData());
+                }
+                return result;
+            } catch (const framing::FramingError &)
             {
-                std::fprintf(stderr, "[%9.3f] RX TIMEOUT\n", debugElapsedMs());
+                buf = buf.mid(start + 1);
             }
-            throw RetomProtocolError(
-                QString("нет валидного ответа от прибора за %1 с").arg(timeout, 0, 'f', 1).toStdString());
-        });
+        }
+        if (debug)
+        {
+            std::fprintf(stderr, "[%9.3f] RX TIMEOUT\n", debugElapsedMs());
+        }
+        throw RetomProtocolError(
+            QString("нет валидного ответа от прибора за %1 с").arg(timeout, 0, 'f', 1).toStdString());
+    });
 }
 
 void RetomDriver::requireConnected() const
