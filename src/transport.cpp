@@ -23,9 +23,7 @@ QString findPort(quint16 vid, quint16 pid)
                              "либо занято другим процессом/драйвером)");
 }
 
-FtdiTransport::FtdiTransport(quint16 vid, quint16 pid, QString port) : vid_(vid), pid_(pid), port_(std::move(port))
-{
-}
+FtdiTransport::FtdiTransport(quint16 vid, quint16 pid, QString port) : vid_(vid), pid_(pid), port_(std::move(port)) { }
 
 void FtdiTransport::open(qint32 baud)
 {

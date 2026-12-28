@@ -9,17 +9,19 @@
 
 // Транспортный слой -- порт src/linretom/transport.py. Доступ через штатный VCP-порт FTDI
 // (QSerialPort), не через D2XX напрямую -- см. transport.py docstring для обоснования.
-namespace retom {
+namespace retom
+{
 
 constexpr quint16 kRetomVid = 0x0403;
 constexpr quint16 kRetomPid = 0x6001;
-constexpr qint32 kDefaultBaud = 115200;  // подтверждено эмпирически, см. docs/RE_LOG.md
+constexpr qint32 kDefaultBaud = 115200; // подтверждено эмпирически, см. docs/RE_LOG.md
 
 AVM_RETOM_EXPORT QString findPort(quint16 vid = kRetomVid, quint16 pid = kRetomPid);
 
 // Интерфейс транспорта -- позволяет RetomDriver работать как с реальным FtdiTransport, так и с
 // поддельным транспортом в offline-тестах (QtTest), не трогая живое железо.
-class AVM_RETOM_EXPORT ITransport {
+class AVM_RETOM_EXPORT ITransport
+{
 public:
     virtual ~ITransport() = default;
     virtual void open(qint32 baud = kDefaultBaud) = 0;
@@ -31,10 +33,11 @@ public:
     // Перенести внутренний QObject (если он есть) на другой поток -- RetomDriver вызывает это
     // один раз при конструировании, чтобы дать транспорту affinity фонового ioThread_ (см.
     // driver.h). Пустая реализация по умолчанию -- FakeTransport в тестах её не переопределяет.
-    virtual void bindToIoThread(QThread *) {}
+    virtual void bindToIoThread(QThread *) { }
 };
 
-class AVM_RETOM_EXPORT FtdiTransport : public ITransport {
+class AVM_RETOM_EXPORT FtdiTransport : public ITransport
+{
 public:
     // port -- явное имя COM-порта (напр. "COM10"), в обход поиска по vid/pid; нужно, когда на
     // стенде подключено больше одного устройства с тем же VID:PID (см. docs/RE_LOG.md 2026-08-19 --
@@ -55,4 +58,4 @@ private:
     QSerialPort serial_;
 };
 
-}  // namespace retom
+} // namespace retom

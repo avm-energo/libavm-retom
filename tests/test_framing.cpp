@@ -13,7 +13,7 @@ class TestFraming : public QObject
 private slots:
     void referenceVector()
     {
-        const QByteArray frame = framing::packFrame(22, { });
+        const QByteArray frame = framing::packFrame(22, {});
         QCOMPARE(frame, QByteArray::fromHex("aa160000006a7f95"));
     }
 
@@ -28,7 +28,8 @@ private slots:
             QByteArray::fromHex("7f"),
             QByteArray::fromHex("80"),
             QByteArray::fromHex("ffffff"),
-            [] {
+            []
+            {
                 QByteArray b(20, '\0');
                 for (int i = 0; i < 20; ++i)
                     b[i] = char(i);
