@@ -22,7 +22,6 @@ include:
       - /package/amd64-deb-trixie.yml
       - /package/arm64-deb-trixie.yml
       - /package/armhf-deb-trixie.yml
-      - /package/armhf-deb-bookworm.yml
       - /package/amd64-fc43.yml
       - /deploy/rserver.yml
       - /deploy/aptly.yml
@@ -30,7 +29,6 @@ include:
       - /installcheck/amd64-deb-trixie.yml
       - /installcheck/arm64-deb-trixie.yml
       - /installcheck/armhf-deb-trixie.yml
-      - /installcheck/armhf-deb-bookworm.yml
       - /installcheck/amd64-fc43.yml
       - /release/library.yml
       - /kaiten/link-mr.yml

@@ -33,7 +33,7 @@ API реализует: `connect`/`disconnect`, `enable`/`disable`, `apply`/`off
 | `test` | Нативная Linux-сборка `clang` (`x86_64-linux-gnu`) и юнит-тесты QtTest (`BUILD_TESTING=ON`). |
 | `amd64-deb` | Сборка пакета Debian/Ubuntu amd64 (`CMAKE_INSTALL_LIBDIR=lib/x86_64-linux-gnu`). |
 | `arm64-deb` | Кросс-сборка для Debian arm64 (`lib/aarch64-linux-gnu`). |
-| `armhf-deb` | Кросс-сборка для Debian armhf (`lib/arm-linux-gnueabihf`), Trixie и Bookworm. |
+| `armhf-deb` | Кросс-сборка для Debian armhf (`lib/arm-linux-gnueabihf`), Trixie. |
 | `amd64-fc43` | Сборка для Fedora 43 x86_64 (`lib64`). |
 | `amd64-mingw64` | Кросс-сборка Windows x86_64 с MinGW. |
 

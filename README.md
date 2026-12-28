@@ -31,7 +31,7 @@ Standard CMake presets live in `CMakePresets.json`. `BUILD_SHARED_LIBS` defaults
 | `test` | Native Linux build with `clang` (`x86_64-linux-gnu`) and QtTest unit tests (`BUILD_TESTING=ON`). |
 | `amd64-deb` | Debian/Ubuntu amd64 package build (`CMAKE_INSTALL_LIBDIR=lib/x86_64-linux-gnu`). |
 | `arm64-deb` | Cross build for Debian arm64 (`lib/aarch64-linux-gnu`). |
-| `armhf-deb` | Cross build for Debian armhf (`lib/arm-linux-gnueabihf`), Trixie and Bookworm. |
+| `armhf-deb` | Cross build for Debian armhf (`lib/arm-linux-gnueabihf`), Trixie. |
 | `amd64-fc43` | Fedora 43 x86_64 build (`lib64`). |
 | `amd64-mingw64` | Windows x86_64 cross build with MinGW. |
 
